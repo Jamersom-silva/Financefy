@@ -13,6 +13,7 @@ import {
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../context/AuthProvider";
 
+import { csvCell } from "../../api/csv";
 import { apiGet, apiRequest } from "../../api/api";
 
 type Transaction = {
@@ -113,11 +114,11 @@ export default function Transactions() {
   const summary = useMemo(() => {
     const income = transactions
       .filter((t) => t.type === "income")
-      .reduce((acc, t) => acc + t.amount, 0);
+      .reduce((acc, t) => acc + Number(t.amount), 0);
 
     const expense = transactions
       .filter((t) => t.type === "expense")
-      .reduce((acc, t) => acc + t.amount, 0);
+      .reduce((acc, t) => acc + Number(t.amount), 0);
 
     return { income, expense, balance: income - expense };
   }, [transactions]);
@@ -129,7 +130,7 @@ export default function Transactions() {
     setEditing(null);
     setForm({
       account: accounts[0]?.id?.toString() || "",
-      category: categories[0]?.id?.toString() || "",
+      category: categories.find(c => c.type === "expense")?.id?.toString() || "",
       amount: "",
       type: "expense",
       description: "",
@@ -160,7 +161,7 @@ export default function Transactions() {
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value, ...(name === "type" ? { category: categories.find(c => c.type === value)?.id.toString() || "" } : {}) }));
   };
 
   // ============================================================
@@ -170,7 +171,7 @@ export default function Transactions() {
     e.preventDefault();
 
     const amount = Number(form.amount);
-    if (!form.account || !form.category || amount <= 0) {
+    if (!form.account || !form.category || !Number.isFinite(amount) || amount <= 0) {
       toast.error("Preencha todos os campos corretamente.");
       return;
     }
@@ -236,9 +237,9 @@ export default function Transactions() {
     const rows = transactions
       .map(
         (t) =>
-          `${t.description},${t.account_name},${t.category_name},${
+          `${csvCell(t.description)},${csvCell(t.account_name)},${csvCell(t.category_name)},${
             t.type === "income" ? "Receita" : "Despesa"
-          },${t.amount.toFixed(2)},${new Date(t.date).toLocaleDateString("pt-BR")}`
+          },${Number(t.amount).toFixed(2)},${t.date.split("-").reverse().join("/")}`
       )
       .join("\n");
 
@@ -249,6 +250,7 @@ export default function Transactions() {
     link.href = url;
     link.setAttribute("download", "transacoes.csv");
     link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   // ============================================================
@@ -392,7 +394,7 @@ export default function Transactions() {
                         <ArrowDownCircle size={18} />
                       )}
 
-                      {tx.amount.toLocaleString("pt-BR", {
+                      {Number(tx.amount).toLocaleString("pt-BR", {
                         style: "currency",
                         currency: "BRL",
                       })}

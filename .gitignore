@@ -34,19 +34,19 @@ backend/*.log
 # ============================================================
 
 # Node modules
-financefy-web/node_modules/
+frontend/node_modules/
 
 # Production build
-financefy-web/dist/
-financefy-web/build/
+frontend/dist/
+frontend/build/
 
 # Environment files (do NOT commit keys)
-financefy-web/.env
-financefy-web/.env.*
-financefy-web/.env.local
+frontend/.env
+frontend/.env.*
+frontend/.env.local
 
 # Editor folders inside frontend
-financefy-web/.vscode/
+frontend/.vscode/
 
 
 # ============================================================
@@ -68,3 +68,15 @@ Thumbs.db
 # Project-wide editor folders
 .vscode/
 .idea/
+
+# Local secrets and generated artifacts
+.env
+.env.*
+!.env.example
+!**/.env.example
+.venv/
+**/node_modules/
+**/dist/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]

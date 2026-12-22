@@ -1,43 +1,45 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 
 // =====================================================
 // 🔹 Páginas públicas
 // =====================================================
-import Home from "../pages/Home";
-import Login from "../pages/Login";
-import Register from "../pages/Register";
-import ResourcesPage from "../pages/ResourcesPage";
-import PlansPage from "../pages/PlansPage";
-import ContactPage from "../pages/ContactPage";
-import DemoPage from "../pages/DemoPage";
-import HelpPage from "../pages/HelpPage";
+const Home = lazy(() => import("../pages/Home"));
+const Login = lazy(() => import("../pages/Login"));
+const Register = lazy(() => import("../pages/Register"));
+const ResourcesPage = lazy(() => import("../pages/ResourcesPage"));
+const PlansPage = lazy(() => import("../pages/PlansPage"));
+const ContactPage = lazy(() => import("../pages/ContactPage"));
+const DemoPage = lazy(() => import("../pages/DemoPage"));
+const HelpPage = lazy(() => import("../pages/HelpPage"));
 
 // 🔹 Páginas informativas
-import AboutPage from "../pages/AboutPage";
-import PrivacyPolicyPage from "../pages/PrivacyPolicyPage";
+const AboutPage = lazy(() => import("../pages/AboutPage"));
+const PrivacyPolicyPage = lazy(() => import("../pages/PrivacyPolicyPage"));
 
 // =====================================================
 // 🔹 Layout e páginas privadas
 // =====================================================
 import DashboardLayout from "../layouts/DashboardLayout";
-import DashboardHome from "../pages/Dashboard/Index";
-import Accounts from "../pages/Dashboard/Accounts";
-import Categories from "../pages/Dashboard/Categories";
-import Transactions from "../pages/Dashboard/Transactions";
-import Attachments from "../pages/Dashboard/Attachments";
-import Books from "../pages/Books";
+const DashboardHome = lazy(() => import("../pages/Dashboard/Index"));
+const Accounts = lazy(() => import("../pages/Dashboard/Accounts"));
+const Categories = lazy(() => import("../pages/Dashboard/Categories"));
+const Transactions = lazy(() => import("../pages/Dashboard/Transactions"));
+const Attachments = lazy(() => import("../pages/Dashboard/Attachments"));
+const Books = lazy(() => import("../pages/Books"));
 
 // =====================================================
 // 🔹 Páginas educacionais
 // =====================================================
-import TipsPage from "../pages/TipsPage";
-import GoalsPage from "../pages/GoalsPage";
-import PlanningPage from "../pages/PlanningPage";
+const TipsPage = lazy(() => import("../pages/TipsPage"));
+const GoalsPage = lazy(() => import("../pages/GoalsPage"));
+const PlanningPage = lazy(() => import("../pages/PlanningPage"));
 
 export default function AppRoutes() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<p role="status" className="p-6 text-center">Carregando...</p>}>
       <Routes>
         {/* 🔹 Rotas públicas */}
         <Route path="/" element={<Home />} />
@@ -78,6 +80,7 @@ export default function AppRoutes() {
         {/* 🔹 Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

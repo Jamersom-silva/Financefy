@@ -14,7 +14,7 @@ import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
 export default function UserMenu() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const navigate = useNavigate();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -37,7 +37,8 @@ export default function UserMenu() {
     e.preventDefault();
     try {
       setLoading(true);
-      await apiRequest("/profile/update/", "PUT", formProfile);
+      const result = await apiRequest<{ user: NonNullable<typeof user> }>("/auth/profile/", "PUT", formProfile);
+      updateUser(result.user);
       toast.success("Perfil atualizado com sucesso!");
       setShowEditProfile(false);
     } catch {
@@ -57,7 +58,9 @@ export default function UserMenu() {
 
     try {
       setLoading(true);
-      await apiRequest("/profile/change-password/", "PUT", formPassword);
+      await apiRequest("/auth/change-password/", "PUT", formPassword);
+      await logout();
+      navigate("/login");
       toast.success("Senha alterada com sucesso!");
       setShowChangePassword(false);
       setFormPassword({ old_password: "", new_password: "" });

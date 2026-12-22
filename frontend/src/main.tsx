@@ -3,13 +3,13 @@ import ReactDOM from "react-dom/client";
 import AppRoutes from "./routes/AppRoutes";
 import "./index.css";
 import { Toaster } from "react-hot-toast";
+import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthProvider";
 
-// eslint-disable-next-line no-console
-console.log("🔥 main.tsx carregado");
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
+    <ThemeProvider>
     <AuthProvider>
       <AppRoutes />
       <Toaster
@@ -30,5 +30,6 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
         }}
       />
     </AuthProvider>
+    </ThemeProvider>
   </React.StrictMode>
 );

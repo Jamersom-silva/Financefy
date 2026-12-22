@@ -8,6 +8,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { apiGet } from "../../api/api";
 import { useAuth } from "../../context/AuthProvider";
 
 import {
@@ -81,15 +82,7 @@ export default function DashboardHome() {
       if (selectedMonth) params.append("month", selectedMonth);
       if (selectedYear) params.append("year", selectedYear);
 
-      const headers = { Authorization: `Bearer ${accessToken}` };
-
-      // --- Relatório Mensal ---
-      const monthlyRes = await fetch(
-        `http://127.0.0.1:8000/api/v1/reports/monthly/?${params}`,
-        { headers }
-      );
-      if (!monthlyRes.ok) throw new Error();
-      const monthlyJson = await monthlyRes.json();
+      const monthlyJson = await apiGet<{month: number; total_income: number; total_expense: number; balance: number}>(`/reports/monthly/?${params}`);
 
       // ✔ Construção correta do gráfico mensal (seu backend não envia monthly_data)
       const chartData = [
@@ -109,12 +102,7 @@ export default function DashboardHome() {
       });
 
       // --- Categorias ---
-      const catRes = await fetch(
-        `http://127.0.0.1:8000/api/v1/reports/categories/?${params}`,
-        { headers }
-      );
-      if (!catRes.ok) throw new Error();
-      const catJson = await catRes.json();
+      const catJson = await apiGet<{categories: Record<string, number>}>(`/reports/categories/?${params}`);
 
       // ✔ Seu backend envia { "categories": { "Alimentação": 300, ... } }
       const exp = catJson.categories ?? {};
@@ -126,14 +114,7 @@ export default function DashboardHome() {
       setCategories(formatted);
 
       // --- Recentes ---
-      const recentRes = await fetch(`http://127.0.0.1:8000/api/v1/reports/recent/`, {
-        headers,
-      });
-
-      if (recentRes.ok) {
-        const recentJson: Transaction[] = await recentRes.json();
-        setRecent(recentJson);
-      }
+      setRecent(await apiGet<Transaction[]>("/reports/recent/"));
     } catch {
       setError("Não foi possível carregar os dados do painel.");
     } finally {

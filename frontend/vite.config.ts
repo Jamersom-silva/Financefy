@@ -1,20 +1,14 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath, URL } from "node:url";
 
 export default defineConfig({
   plugins: [react()],
   server: {
-    host: "127.0.0.1",   // 🔥 importante para alinhar com backend
+    host: "127.0.0.1",
     port: 5173,
-    open: true,
+    proxy: { "/api": { target: process.env.API_PROXY_TARGET || "http://127.0.0.1:8000", changeOrigin: true } },
   },
-  build: {
-    outDir: "dist",
-    sourcemap: true,
-  },
-  resolve: {
-    alias: {
-      "@": "/src",
-    },
-  },
+  build: { outDir: "dist", sourcemap: false },
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
 });
