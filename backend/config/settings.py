@@ -9,16 +9,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ==============================================================================
 # 🔹 VARIÁVEIS DE AMBIENTE
 # ==============================================================================
-SECRET_KEY = config("SECRET_KEY", default="dev-secret-key")
 DEBUG = config("DEBUG", default=True, cast=bool)
+SECRET_KEY = config("SECRET_KEY", default="dev-secret-key" if DEBUG else "")
+if not DEBUG and (len(SECRET_KEY) < 32 or SECRET_KEY == "dev-secret-key"):
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured("Configure uma SECRET_KEY segura para produção.")
 
 CLIENT_URL = config("CLIENT_URL", default="http://localhost:5173")
 
-ALLOWED_HOSTS = [
-    "127.0.0.1",
-    "localhost",
-    ".onrender.com",  # backend no Render
-]
+ALLOWED_HOSTS = [host.strip() for host in config("ALLOWED_HOSTS", default="127.0.0.1,localhost,.onrender.com" if DEBUG else ".onrender.com").split(",") if host.strip()]
 
 
 # ==============================================================================
@@ -70,20 +69,14 @@ MIDDLEWARE = [
 # ==============================================================================
 CORS_ALLOW_CREDENTIALS = True
 
-CORS_ALLOWED_ORIGINS = [
-    CLIENT_URL,                 # Frontend no Vercel
-    "http://localhost:5173",    # Dev local
-    "http://127.0.0.1:5173",
-]
-
-CSRF_TRUSTED_ORIGINS = [
-    CLIENT_URL,
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-]
+CORS_ALLOWED_ORIGINS = [CLIENT_URL.rstrip("/")]
+if DEBUG:
+    CORS_ALLOWED_ORIGINS += ["http://localhost:5173", "http://127.0.0.1:5173"]
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(CORS_ALLOWED_ORIGINS))
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS.copy()
 
 CORS_ALLOW_HEADERS = list(default_headers) + ["content-type"]
-CORS_EXPOSE_HEADERS = ["Set-Cookie"]
+CORS_EXPOSE_HEADERS = ["Content-Disposition"]
 
 
 # ==============================================================================
@@ -149,7 +142,10 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
@@ -179,7 +175,6 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
-        "core.api.throttles.LoginThrottle",
     ],
 
     "DEFAULT_THROTTLE_RATES": {
@@ -207,7 +202,8 @@ SIMPLE_JWT = {
     "AUTH_COOKIE": JWT_REFRESH_COOKIE_NAME,
     "AUTH_COOKIE_SECURE": not DEBUG,
     "AUTH_COOKIE_HTTP_ONLY": True,
-    "AUTH_COOKIE_SAMESITE": "Lax",
+    "AUTH_COOKIE_SAMESITE": "Lax" if DEBUG else "None",
+    "CHECK_REVOKE_TOKEN": True,
     "AUTH_COOKIE_PATH": "/",
 }
 
@@ -231,6 +227,7 @@ SPECTACULAR_SETTINGS = {
 # 🔹 SEGURANÇA EXTRA EM PRODUÇÃO
 # ==============================================================================
 if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

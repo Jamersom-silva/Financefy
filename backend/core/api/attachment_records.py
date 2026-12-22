@@ -1,12 +1,24 @@
 # src/core/api/attachment_records.py
 from rest_framework import serializers, viewsets, permissions
 from ..models import AttachmentRecord, AttachmentGroup
+from rest_framework.exceptions import ValidationError
+from django.db import transaction, IntegrityError
 
 # ================================================================
 # 🔹 SERIALIZER
 # ================================================================
 class AttachmentRecordSerializer(serializers.ModelSerializer):
     group_name = serializers.ReadOnlyField(source="group.name")
+
+    def validate_group(self, value):
+        if value.owner_id != self.context["request"].user.id:
+            raise ValidationError("Grupo não pertence ao usuário.")
+        return value
+
+    def validate_year(self, value):
+        if not 1 <= value <= 9999:
+            raise ValidationError("Ano inválido.")
+        return value
 
     class Meta:
         model = AttachmentRecord
@@ -27,13 +39,16 @@ class AttachmentRecordViewSet(viewsets.ModelViewSet):
 
         group_id = self.request.query_params.get("group")
         if group_id:
-            qs = qs.filter(group_id=group_id)
+            try:
+                qs = qs.filter(group_id=int(group_id))
+            except ValueError:
+                raise ValidationError({"group": "Grupo inválido."})
 
         return qs.order_by("-year", "-month")
 
     def perform_create(self, serializer):
-        """Validação: garante que o grupo pertença ao usuário"""
-        group = serializer.validated_data["group"]
-        if group.owner != self.request.user:
-            raise PermissionError("Este grupo não pertence ao usuário.")
-        serializer.save()
+        try:
+            with transaction.atomic():
+                serializer.save()
+        except IntegrityError:
+            raise ValidationError("Este mês já está cadastrado no grupo.")

@@ -1,8 +1,6 @@
 # ================================================================
 #  FINANCEFY — URLS.PY (VERSÃO FINAL E TOTALMENTE CORRIGIDA)
 # ================================================================
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 from django.http import HttpResponse
@@ -24,6 +22,9 @@ from core.api.views import (
     CategoryReportView,
 )
 
+from core.api.attachment_groups import AttachmentGroupViewSet
+from core.api.attachment_records import AttachmentRecordViewSet
+
 # Swagger
 from drf_spectacular.views import (
     SpectacularAPIView,
@@ -39,6 +40,8 @@ router.register(r"accounts", AccountViewSet, basename="accounts")
 router.register(r"categories", CategoryViewSet, basename="categories")
 router.register(r"transactions", TransactionViewSet, basename="transactions")
 router.register(r"attachments", AttachmentViewSet, basename="attachments")
+router.register(r"attachment-groups", AttachmentGroupViewSet, basename="attachment-groups")
+router.register(r"attachment-records", AttachmentRecordViewSet, basename="attachment-records")
 
 # ================================================================
 # 🔹 URLS PRINCIPAIS
@@ -87,9 +90,3 @@ urlpatterns = [
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
 ]
-
-# ================================================================
-# 🔹 Static & Media (somente em DEBUG)
-# ================================================================
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { csvCell } from "../../api/csv";
 import { apiGet, apiRequest } from "../../api/api";
 
 // ============================
@@ -168,7 +169,7 @@ export default function Categories() {
         const date = c.created_at ? new Date(c.created_at) : null;
         const formattedDate =
           date && !isNaN(date.getTime()) ? date.toLocaleDateString("pt-BR") : "—";
-        return `${c.name},${c.type === "income" ? "Receita" : "Despesa"},${formattedDate}`;
+        return `${csvCell(c.name)},${c.type === "income" ? "Receita" : "Despesa"},${formattedDate}`;
       })
       .join("\n");
 
@@ -178,6 +179,7 @@ export default function Categories() {
     link.href = url;
     link.setAttribute("download", "categorias.csv");
     link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   // ============================================================

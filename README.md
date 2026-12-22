@@ -1,175 +1,89 @@
-💸 Financefy
+# Financefy
 
-Bem-vindo ao Financefy — seu novo sistema pessoal de controle financeiro ✨
-Criado para ajudar pessoas a organizarem suas finanças de forma simples, visual e inteligente.
+Sistema web de controle financeiro pessoal desenvolvido como projeto de portfólio full stack.
 
-A ideia por trás do Financefy é oferecer uma ferramenta moderna e segura onde cada usuário pode acompanhar seus gastos, receitas, extratos, relatórios e ainda anexar comprovantes e faturas em PDF.
-Tudo isso com uma experiência fluida no frontend React e uma API robusta em Django.
+O usuário pode cadastrar contas, registrar receitas e despesas, organizar categorias, acompanhar saldos e relatórios mensais e guardar comprovantes em PDF.
 
-🎯 Propósito do Projeto
+## Tecnologias
 
-O Financefy nasceu como um projeto completo para demonstrar habilidades reais de desenvolvimento full stack.
-Aqui você encontra:
+- **Frontend:** React, TypeScript, Vite, React Router e Recharts.
+- **Backend:** Python, Django e Django REST Framework.
+- **Autenticação:** JWT com access token em memória e refresh token em cookie HttpOnly.
+- **Banco:** SQLite para desenvolvimento local ou PostgreSQL com Docker.
+- **Infraestrutura:** Docker Compose, GitHub Actions, configuração de deploy para Render e Vercel.
 
-Autenticação segura com JWT e Refresh Token por cookie HttpOnly
+## Executar localmente
 
-API REST profissional com Django REST Framework
+Pré-requisitos: Python 3.12 e Node.js 22+.
 
-Integração total com o frontend em React
-
-Upload seguro de PDFs
-
-Relatórios financeiros e categorização de despesas
-
-Uma base perfeita para evoluir para um sistema financeiro real
-
-Além de servir como case para estudos, entrevistas e portfólio — é um projeto que você pode realmente usar no seu dia a dia para organizar sua vida financeira.
-
-✨ Principais Funcionalidades
-🏦 Gestão de Contas
-
-Cadastre suas contas bancárias ou carteiras
-
-Acompanhe saldo inicial e saldo atualizado automaticamente
-
-💰 Transações Inteligentes
-
-Registre receitas e despesas
-
-Categorize gastos (ex.: Alimentação, Lazer, Saúde…)
-
-Acompanhe valores, datas e descrições
-
-Tudo filtrável e organizado
-
-📊 Relatórios Visuais
-
-Relatório Mensal: Veja o balanço de receitas, despesas e saldo
-
-Relatório por Categoria: Visualize onde você mais gasta
-
-Ideais para entender padrões financeiros
-
-📎 Gestão de Anexos
-
-Envie PDFs como faturas e comprovantes
-
-Cada arquivo é validado e armazenado com segurança
-
-Organizado por transações e grupos de anexos
-
-🔐 Autenticação Segura
-
-Login via JWT (token de acesso + refresh seguro via cookie HttpOnly)
-
-Somente o usuário tem acesso às suas contas, transações e anexos
-
-Pensado para privacidade e segurança real
-
-🧰 Tecnologias Utilizadas
-🖥️ Backend
-
-Django 5
-
-Django REST Framework
-
-SimpleJWT (com refresh seguro por cookie)
-
-Django Filter
-
-DRF Spectacular (Swagger e ReDoc)
-
-SQLite
-
-💻 Frontend
-
-React + TypeScript
-
-Context API para autenticação
-
-Axios para comunicação com backend
-
-Gráficos modernos para relatórios
-
-🧱 Infraestrutura
-
-Ambiente isolado com venv
-
-Estrutura limpa e modular
-
-Suporte a deploy futuro
-
-🚀 Como Rodar o Projeto
-📌 1. Clone o repositório
-git clone https://github.com/username/financefy.git
-cd financefy
-
-🛠️ Backend (Django) — Configuração
-▶️ 1. Crie o ambiente virtual
+```bash
+git clone https://github.com/Jamersom-silva/Financefy.git
+cd Financefy
 python -m venv .venv
+```
 
+Ative o ambiente virtual: `.venv\Scripts\activate` no Windows ou `source .venv/bin/activate` no Linux/macOS.
 
-Ative:
-
-Windows
-
-.venv\Scripts\activate
-
-
-Linux/Mac
-
-source .venv/bin/activate
-
-▶️ 2. Instale dependências
+```bash
 pip install -r backend/requirements.txt
-
-▶️ 3. Migre o banco de dados
 python backend/manage.py migrate
-
-▶️ 4. Crie um usuário administrativo
-python backend/manage.py createsuperuser
-
-▶️ 5. Inicie o servidor
 python backend/manage.py runserver
+```
 
+Em outro terminal:
 
-A API estará disponível em:
+```bash
+cd frontend
+npm ci
+npm run dev
+```
 
-🔗 http://127.0.0.1:8000/api/docs
+- Aplicação: http://localhost:5173
+- API: http://127.0.0.1:8000/api/v1/
+- Swagger: http://127.0.0.1:8000/api/docs/
+- Administração: http://127.0.0.1:8000/admin/ (opcional; crie um superusuário com `python backend/manage.py createsuperuser`).
 
-(Interface Swagger pronta para uso!)
+### Docker
 
-💻 Frontend (React) — Configuração
-▶️ 1. Acesse o frontend
-cd financefy-web
+Copie `.env.example` para `.env` (no PowerShell: `Copy-Item .env.example .env`; no Linux/macOS: `cp .env.example .env`). O arquivo contém valores exclusivos de desenvolvimento.
 
-▶️ 2. Instale dependências
-npm install
+```bash
+docker compose up --build
+```
 
-▶️ 3. Inicie o projeto
-npm start
+As migrações são executadas automaticamente após o banco estiver disponível.
 
+## Testes
 
-A aplicação estará disponível em:
-🔗 http://localhost:5173
+```bash
+python backend/manage.py check
+python backend/manage.py makemigrations --check --dry-run
+python backend/manage.py test
+cd frontend
+npm ci
+npm run lint
+npm run build
+```
 
-🤝 Contribuindo
+A suíte do backend inclui testes de autenticação, isolamento de dados, validação e atualização de saldos, relatórios e anexos.
 
-Este projeto foi pensado para ser expandido.
-Ideias de evolução:
+## Deploy e configuração
 
-Dashboard com IA para previsões financeiras
+- Backend: use `backend/render.yaml` como referência, com PostgreSQL, `DEBUG=False`, `SECRET_KEY` forte e exclusiva, `CLIENT_URL` com a origem real do frontend e `ALLOWED_HOSTS` caso use domínio próprio.
+- Frontend: publique a pasta `frontend` com o preset Vite. Configure `VITE_API_BASE_URL` apontando para a API HTTPS, incluindo `/api/v1`. Em desenvolvimento, o proxy Vite usa a rota relativa `/api/v1`.
+- Para evitar bloqueio de cookies de terceiros em ambientes separados, prefira frontend e API sob o mesmo site ou um proxy reverso sob a mesma origem.
+- Os PDFs precisam de armazenamento persistente e privado. Configure um volume persistente ou backend de armazenamento privado antes de usar uma hospedagem com disco efêmero.
+- Nunca envie arquivos `.env`, chaves ou dados financeiros reais ao GitHub. Utilize dados fictícios para demonstrações e substitua credenciais que já tenham sido expostas.
 
-Exportação de relatórios em PDF
+## Estrutura
 
-Suporte a múltiplos bancos
+```text
+backend/       Django, API REST, modelos e testes
+frontend/      React, componentes, páginas e integração com API
+.github/       Integração contínua
+docker-compose.yml
+```
 
-Pull requests são sempre bem-vindos!
+Este projeto é destinado a fins educacionais e de portfólio, não é um serviço financeiro certificado.
 
-❤️ Finalizando
-
-O Financefy é mais do que um projeto:
-é uma demonstração real de backend profissional, frontend moderno e boas práticas de segurança.
-
-Se você está construindo seu portfólio, parabéns — esse projeto impressiona recrutadores 👏
-E se estiver usando para aprendizado, melhor ainda: aqui você treina Django, React, JWT, segurança, organização de pastas e muito mais.
+**Autor:** [Jamersom Silva](https://github.com/Jamersom-silva)

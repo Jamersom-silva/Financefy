@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { csvCell } from "../../api/csv";
 import { apiGet, apiRequest } from "../../api/api";
 
 // ============================================================
@@ -199,7 +200,7 @@ export default function Accounts() {
         const createdDate = a.created_at
           ? new Date(a.created_at).toLocaleDateString("pt-BR")
           : "Sem data";
-        return `${a.name},${a.initial_balance.toFixed(2)},${a.current_balance.toFixed(
+        return `${csvCell(a.name)},${Number(a.initial_balance).toFixed(2)},${Number(a.current_balance).toFixed(
           2
         )},${createdDate}`;
       })
@@ -211,6 +212,7 @@ export default function Accounts() {
     link.href = url;
     link.setAttribute("download", "contas.csv");
     link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   // ============================================================
@@ -286,7 +288,7 @@ export default function Accounts() {
                     >
                       <td className="py-3 px-4 font-semibold text-gray-800">{acc.name}</td>
                       <td className="py-3 px-4 text-gray-700">
-                        {acc.initial_balance.toLocaleString("pt-BR", {
+                        {Number(acc.initial_balance).toLocaleString("pt-BR", {
                           style: "currency",
                           currency: "BRL",
                         })}
@@ -296,7 +298,7 @@ export default function Accounts() {
                           acc.current_balance >= 0 ? "text-green-600" : "text-red-500"
                         }`}
                       >
-                        {acc.current_balance.toLocaleString("pt-BR", {
+                        {Number(acc.current_balance).toLocaleString("pt-BR", {
                           style: "currency",
                           currency: "BRL",
                         })}

@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { apiGet, apiRequest } from "../../api/api";
+import { apiGet, apiRequest, apiDownload } from "../../api/api";
 import { toast } from "react-hot-toast";
 import { Plus, Upload, ChevronDown, ChevronRight } from "lucide-react";
 
@@ -18,7 +18,8 @@ interface RecordItem {
 interface Attachment {
   id: number;
   type: "invoice" | "receipt";
-  file: string;
+  name: string;
+  download_url: string;
   uploaded_at: string;
 }
 
@@ -72,15 +73,15 @@ export default function Attachments() {
   // 🔹 Effects
   // ============================================================
   useEffect(() => {
-    loadGroups();
+    void loadGroups().catch(() => {});
   }, [loadGroups]);
 
   useEffect(() => {
-    loadRecords();
+    void loadRecords().catch(() => {});
   }, [loadRecords]);
 
   useEffect(() => {
-    loadAttachments();
+    void loadAttachments().catch(() => {});
   }, [loadAttachments]);
 
   // ============================================================
@@ -135,10 +136,11 @@ export default function Attachments() {
       formData.append("type", type);
       formData.append("file", file);
 
-      await apiRequest("/attachments/", "POST", formData, true);
-
-      toast.success("Arquivo enviado!");
-      loadAttachments();
+      try {
+        await apiRequest("/attachments/", "POST", formData, true);
+        toast.success("Arquivo enviado!");
+        await loadAttachments();
+      } catch { /* API displays the error */ }
     };
 
     input.click();
@@ -163,7 +165,7 @@ export default function Attachments() {
             onChange={(e) => setNewGroupName(e.target.value)}
           />
           <button
-            onClick={createGroup}
+            onClick={() => void createGroup().catch(() => {})}
             className="bg-black text-white px-4 rounded-lg hover:bg-gray-800 transition flex items-center gap-2"
           >
             <Plus size={18} /> Criar
@@ -208,7 +210,7 @@ export default function Attachments() {
                   />
 
                   <button
-                    onClick={() => createRecord(g.id)}
+                    onClick={() => void createRecord(g.id).catch(() => {})}
                     className="bg-black text-white px-3 py-1 rounded hover:bg-gray-800 transition"
                   >
                     + Mês
@@ -257,10 +259,17 @@ export default function Attachments() {
                           </div>
 
                           {(attachments[r.id] ?? []).map((a) => (
-                            <a
+                            <button
                               key={a.id}
-                              href={a.file}
-                              target="_blank"
+                              onClick={async () => {
+                                try {
+                                  const blob = await apiDownload(`/attachments/${a.id}/download/`);
+                                  const url = URL.createObjectURL(blob);
+                                  const link = document.createElement("a");
+                                  link.href = url; link.download = a.name || "documento.pdf"; link.click();
+                                  setTimeout(() => URL.revokeObjectURL(url), 1000);
+                                } catch { /* API displays the error */ }
+                              }}
                               className="block text-sm text-blue-600 hover:underline"
                             >
                               {a.type === "invoice"
@@ -270,7 +279,7 @@ export default function Attachments() {
                               {new Date(a.uploaded_at).toLocaleDateString(
                                 "pt-BR"
                               )}
-                            </a>
+                            </button>
                           ))}
                         </div>
                       )}
